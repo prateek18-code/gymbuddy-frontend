@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # GymBuddy Frontend
 
 React + Vite, react-router (data router with `AppLayout`), Redux Toolkit (RTK Query), react-hook-form, Tailwind v4, GSAP + ScrollTrigger, Lenis, Framer Motion, socket.io-client.
@@ -38,3 +39,33 @@ src/
   pages/       Landing, Login, Register, ForgotPassword, Onboarding, Discover,
                Requests, Buddies, Chat, Notifications, Profile, Preferences, Settings
 ```
+=======
+# GymBuddy 🏋️
+
+### Find Your Gym Buddy. Build Consistency. Grow Together.
+
+GymBuddy is a fitness-focused social platform that helps people discover gym partners, connect with like-minded fitness enthusiasts, and stay consistent with their fitness goals.
+
+### ✨ What is GymBuddy?
+
+Finding motivation to stay consistent at the gym isn't always easy. GymBuddy aims to solve this by connecting people with compatible workout partners.
+
+### 🚀 Key Features
+
+- User Authentication
+- Fitness Profile Creation
+- Gym Buddy Discovery
+- Personalized Matching
+- Connection Requests
+- Real-Time Chat
+- Notifications
+- Fitness Preferences
+
+### 🛠️ Tech Stack
+
+React.js • Vite • Redux Toolkit • Tailwind CSS • React Router • Axios • Socket.IO
+
+---
+
+**GymBuddy — Better Together, Stronger Together.**
+>>>>>>> 30409b005fe5f1cccfeae598261d568b9f3caa29
