@@ -1,0 +1,116 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- design tokens ---------- */
+:root {
+  --bg: #f4f5f7;
+  --fg: #0b0b0d;
+  --muted: #6b707c;
+  --card: #ffffff;
+  --card-2: #eceef2;
+  --line: #e1e4ea;
+  --accent: #ff5a1f;
+  --accent-ink: #ffffff;
+  --amber: #ffb020;
+  --teal: #12b886;
+  --violet: #7c5cff;
+  --rose: #ff4d6d;
+  --pastel-peach: #ffe8db;
+  --pastel-butter: #fff2d2;
+  --pastel-violet: #ebe7ff;
+  --pastel-mint: #dcf6ea;
+  --hero-top: #ff6a2b;
+  --hero-mid: #ffb58a;
+  --shadow: 0 20px 50px -24px rgb(11 11 13 / 0.25);
+}
+.dark {
+  --bg: #09090a;
+  --fg: #f6f5f3;
+  --muted: #9a9ba5;
+  --card: #141417;
+  --card-2: #1c1c21;
+  --line: #26262c;
+  --accent: #ff6a2b;
+  --accent-ink: #120700;
+  --amber: #ffb938;
+  --teal: #2dd4a8;
+  --violet: #9b84ff;
+  --rose: #ff6b86;
+  --pastel-peach: #2b1a11;
+  --pastel-butter: #2a2310;
+  --pastel-violet: #1d1932;
+  --pastel-mint: #0f2a22;
+  --hero-top: #e84a0c;
+  --hero-mid: #4a1d0b;
+  --shadow: 0 24px 60px -28px rgb(0 0 0 / 0.8);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-card2: var(--card-2);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-amber: var(--amber);
+  --color-teal: var(--teal);
+  --color-violet: var(--violet);
+  --color-rose: var(--rose);
+  --color-peach: var(--pastel-peach);
+  --color-butter: var(--pastel-butter);
+  --color-lilac: var(--pastel-violet);
+  --color-mint: var(--pastel-mint);
+  --font-display: "Archivo", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --shadow-soft: var(--shadow);
+}
+
+html { background: var(--bg); color-scheme: light; }
+html.dark { color-scheme: dark; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+::selection { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+/* display type: Archivo's width axis gives the gym-poster feel */
+.display { font-family: var(--font-display); font-stretch: 112%; letter-spacing: -0.035em; line-height: 0.98; }
+.display-tight { font-family: var(--font-display); font-stretch: 100%; letter-spacing: -0.025em; }
+
+/* grid-trail background (cells are 44px; canvas draws the lit ones) */
+.grid-lines {
+  --cell: 44px;
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--fg) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--fg) 7%, transparent) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  mask-image: radial-gradient(ellipse 70% 80% at 50% 45%, #000 30%, transparent 100%);
+}
+.dot-arc {
+  background-image: radial-gradient(color-mix(in oklab, var(--fg) 55%, transparent) 1px, transparent 1.4px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(ellipse 60% 100% at 50% 100%, #000 10%, transparent 72%);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Snaps must never end up on paper */
+@media print { .instant-viewer { display: none !important; } }

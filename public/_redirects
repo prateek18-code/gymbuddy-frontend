@@ -1,0 +1,3 @@
+# Netlify and Cloudflare Pages: any URL that is not a real file (login, the signed-in app...) gets the app shell.
+# Prerendered pages (/ and /gym-buddy/<city>) are real files, so they are served first.
+/*  /app-shell.html  200

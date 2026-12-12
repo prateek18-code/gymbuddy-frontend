@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-IN" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#09090a" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="application-name" content="GymBuddy" />
+    <meta name="apple-mobile-web-app-title" content="GymBuddy" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Title, description, canonical, robots, Open Graph and JSON-LD are generated per page (src/seo).
+         scripts/seo-build.mjs replaces everything between these two comments for each prerendered page. -->
+    <!--seo:start-->
+    <title>GymBuddy: Find a Gym Partner Near You</title>
+    <meta data-seo name="description" content="GymBuddy matches you with gym partners nearby by fitness goal, experience level, workout style and distance." />
+    <!--seo:end-->
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- fonts load without blocking the first paint -->
+    <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Manrope:wght@400..800&display=swap" />
+    <noscript><link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Manrope:wght@400..800&display=swap" /></noscript>
+
+    <script>
+      // Apply saved theme before first paint (no flash). Default = dark.
+      try {
+        var t = localStorage.getItem("gb-theme") || "dark";
+        document.documentElement.classList.toggle("dark", t === "dark");
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <noscript><div style="position:fixed;left:0;right:0;bottom:0;z-index:100;padding:10px 16px;background:#ff6a2b;color:#120700;font:600 14px/1.4 system-ui,sans-serif;text-align:center">Turn on JavaScript to sign in and match with gym partners.</div></noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
