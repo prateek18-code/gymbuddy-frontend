@@ -75,11 +75,6 @@ const optimisticLike = async ({
   }
 };
 const body = (url, method, b) => ({ url, method, body: b });
-    discover: b.query({
-      query: ({ page = 1, limit = 20, includePassed = false, scope = "match" }) =>
-        `/buddies/discover?page=${page}&limit=${limit}${includePassed ? "&includePassed=true" : ""}${scope === "everyone" ? "&scope=everyone" : ""}`,
-      keepUnusedDataFor: 0,
-})
 
 export const api = createApi({
   reducerPath: "api",
@@ -168,9 +163,10 @@ export const api = createApi({
     }),
 
     // ---------- DISCOVER  /api/buddies/discover (pages are merged in discoverSlice) ----------
+    // scope "everyone" = Feed tab (every visible person), "match" = swipe deck (preference matches only)
     discover: b.query({
-      query: ({ page = 1, limit = 20, includePassed = false }) =>
-        `/buddies/discover?page=${page}&limit=${limit}${includePassed ? "&includePassed=true" : ""}`,
+      query: ({ page = 1, limit = 20, includePassed = false, scope = "match" }) =>
+        `/buddies/discover?page=${page}&limit=${limit}${includePassed ? "&includePassed=true" : ""}${scope === "everyone" ? "&scope=everyone" : ""}`,
       keepUnusedDataFor: 0,
     }),
 

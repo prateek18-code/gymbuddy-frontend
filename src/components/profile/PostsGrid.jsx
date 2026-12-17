@@ -44,7 +44,7 @@ const VISIBILITY = [
   },
 ];
 
-function VisibilityPicker({ value, onChange, disabled }) {
+export function VisibilityPicker({ value, onChange, disabled }) {
   return (
     <div
       className="grid grid-cols-2 gap-2"

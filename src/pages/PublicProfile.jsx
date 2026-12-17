@@ -189,11 +189,8 @@ export default function PublicProfile() {
                 Let's lift together
               </Button>
             )}
-            {!p.isSelf && !p.isConnected && (
-              <Button variant="outline" loading={opening} onClick={message}>
-                <MessageCircle className="size-4.5" />
-                Message
-              </Button>
+                        {!p.isSelf && !p.isConnected && (
+              <Button variant="outline" loading={opening} onClick={message}><MessageCircle className="size-4.5" />Message</Button>
             )}
           </div>
           {p.isSelf && (
