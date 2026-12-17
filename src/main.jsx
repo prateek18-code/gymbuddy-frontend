@@ -4,6 +4,7 @@ import { Provider } from "react-redux";
 import { RouterProvider } from "react-router-dom";
 import { store } from "@/app/store";
 import { createAppRouter, hydrationFor } from "@/app/router";
+import { registerSW } from "virtual:pwa-register";
 import "./index.css";
 
 const container = document.getElementById("root");
@@ -31,3 +32,6 @@ const onRecoverableError = (error) => console.warn("[hydration] fell back to cli
 
 if (prerendered) hydrateRoot(container, app, { onRecoverableError });
 else createRoot(container).render(app);
+// PWA: lets the app be installed on the home screen and keeps the static files cached.
+// A new version is picked up automatically on the next visit.
+registerSW({ immediate: true });

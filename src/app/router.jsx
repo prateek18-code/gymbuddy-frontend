@@ -23,15 +23,19 @@ const requireAuth = async ({ request }) => {
   const url = new URL(request.url);
   let { auth } = store.getState();
   if (auth.status !== "authenticated") {
-    throw redirect(`/login?next=${encodeURIComponent(url.pathname + url.search)}`);
+    throw redirect(
+      `/login?next=${encodeURIComponent(url.pathname + url.search)}`,
+    );
   }
   if (auth.hasProfile === null) {
     await store.dispatch(checkProfile());
     auth = store.getState().auth;
     if (auth.status !== "authenticated") throw redirect("/login");
   }
-  if (!auth.hasProfile && url.pathname !== "/onboarding") throw redirect("/onboarding");
-  if (auth.hasProfile && url.pathname === "/onboarding") throw redirect("/discover");
+  if (!auth.hasProfile && url.pathname !== "/onboarding")
+    throw redirect("/onboarding");
+  if (auth.hasProfile && url.pathname === "/onboarding")
+    throw redirect("/discover");
   return null;
 };
 
@@ -39,12 +43,16 @@ const requireAuth = async ({ request }) => {
 const guestOnly = async () => {
   await ensureSession();
   const { auth } = store.getState();
-  if (auth.status === "authenticated") throw redirect(auth.hasProfile === false ? "/onboarding" : "/discover");
+  if (auth.status === "authenticated")
+    throw redirect(auth.hasProfile === false ? "/onboarding" : "/discover");
   return null;
 };
 
 /** Landing page must not wait on the network; navbar just reads auth state when it arrives. */
-const warmSession = () => { ensureSession(); return null; };
+const warmSession = () => {
+  ensureSession();
+  return null;
+};
 
 // ---- routes ----------------------------------------------------------------
 const routes = [
@@ -54,18 +62,33 @@ const routes = [
     errorElement: <RouteError />,
     children: [
       { id: "home", path: "/", element: <Landing />, loader: warmSession },
-      { id: "city", path: "gym-buddy/:city", element: <CityLanding />, loader: warmSession },
+      {
+        id: "city",
+        path: "gym-buddy/:city",
+        element: <CityLanding />,
+        loader: warmSession,
+      },
       {
         lazy: AuthLayout,
         loader: guestOnly,
         children: [
           { path: "login", lazy: page(() => import("@/pages/Login")) },
           { path: "register", lazy: page(() => import("@/pages/Register")) },
-          { path: "forgot-password", lazy: page(() => import("@/pages/ForgotPassword")) },
+          {
+            path: "forgot-password",
+            lazy: page(() => import("@/pages/ForgotPassword")),
+          },
         ],
       },
-      { path: "auth/callback", lazy: page(() => import("@/pages/GoogleCallback")) },
-      { path: "onboarding", lazy: page(() => import("@/pages/Onboarding")), loader: requireAuth },
+      {
+        path: "auth/callback",
+        lazy: page(() => import("@/pages/GoogleCallback")),
+      },
+      {
+        path: "onboarding",
+        lazy: page(() => import("@/pages/Onboarding")),
+        loader: requireAuth,
+      },
       {
         lazy: AppLayout,
         loader: requireAuth,
@@ -73,12 +96,32 @@ const routes = [
           { path: "discover", lazy: page(() => import("@/pages/Discover")) },
           { path: "requests", lazy: page(() => import("@/pages/Requests")) },
           { path: "buddies", lazy: page(() => import("@/pages/Buddies")) },
-          { path: "chat/:connectionId", lazy: page(() => import("@/pages/Chat")) },
-          { path: "notifications", lazy: page(() => import("@/pages/Notifications")) },
+          { path: "posts", lazy: page(() => import("@/pages/Posts")) },
+          { path: "p/:postId", lazy: page(() => import("@/pages/PostView")) },
+          { path: "messages", lazy: page(() => import("@/pages/Messages")) },
+          {
+            path: "messages/:conversationId",
+            lazy: page(() => import("@/pages/Chat")),
+          },
+          // old links (Buddies page, notifications) → the buddy's conversation
+          {
+            path: "chat/:connectionId",
+            lazy: page(() => import("@/pages/ChatRedirect")),
+          },
+          {
+            path: "notifications",
+            lazy: page(() => import("@/pages/Notifications")),
+          },
           { path: "profile", lazy: page(() => import("@/pages/Profile")) },
-          { path: "preferences", lazy: page(() => import("@/pages/Preferences")) },
+          {
+            path: "preferences",
+            lazy: page(() => import("@/pages/Preferences")),
+          },
           { path: "settings", lazy: page(() => import("@/pages/Settings")) },
-          { path: "u/:userId", lazy: page(() => import("@/pages/PublicProfile")) },
+          {
+            path: "u/:userId",
+            lazy: page(() => import("@/pages/PublicProfile")),
+          },
           { path: "pricing", lazy: page(() => import("@/pages/Pricing")) },
         ],
       },
@@ -90,7 +133,8 @@ const routes = [
 /** Loader data for the pages that are prerendered: their loader only warms the session, so it returns nothing. */
 export const hydrationFor = (path) => {
   if (path === "/") return { loaderData: { home: null } };
-  if (/^\/gym-buddy\/[a-z-]+$/.test(path)) return { loaderData: { city: null } };
+  if (/^\/gym-buddy\/[a-z-]+$/.test(path))
+    return { loaderData: { city: null } };
   return undefined;
 };
 
@@ -100,5 +144,8 @@ export const hydrationFor = (path) => {
  */
 export const createAppRouter = (hydrationData) => {
   if (hydrationData) warmSession();
-  return createBrowserRouter(routes, hydrationData ? { hydrationData } : undefined);
+  return createBrowserRouter(
+    routes,
+    hydrationData ? { hydrationData } : undefined,
+  );
 };

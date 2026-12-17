@@ -1,6 +1,10 @@
 import { Fragment, useEffect, useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Dumbbell, User } from "lucide-react";
+import toast from "react-hot-toast";
+import { Check, Dumbbell, MessageCircle, User } from "lucide-react";
+import { useOpenDirectConversationMutation } from "@/app/apiExtra";
+import { errMsg } from "@/lib/utils";
 import { BuddyPhoto, BuddyTags, DistanceBadge, ScoreBadge } from "./BuddyBits";
 import UserActions from "./UserActions";
 import CityPeople from "./CityPeople";
@@ -16,6 +20,16 @@ const AD_EVERY = 5;
  */
 export default function FeedView({ buddies, onLike, onBlocked, onOpen, onEnd, loadingMore, loading }) {
   const sentinel = useRef(null);
+  const navigate = useNavigate();
+  const [openDirect] = useOpenDirectConversationMutation();
+
+  // Buddies chat right away. Everyone else gets a message request (first message, like Instagram).
+  const message = async (b) => {
+    try {
+      const c = await openDirect(b.userId).unwrap();
+      navigate(`/messages/${c._id}`);
+    } catch (e) { toast.error(errMsg(e)); }
+  };
 
   useEffect(() => {
     const el = sentinel.current;
@@ -51,7 +65,8 @@ export default function FeedView({ buddies, onLike, onBlocked, onOpen, onEnd, lo
                     </span>
                   </span>
                 </button>
-                {b.passed && <span className="rounded-full bg-card2 px-2.5 py-1 text-[11px] font-semibold text-muted">Skipped earlier</span>}
+                {b.relationship === "connected" && <span className="flex items-center gap-1 rounded-full bg-teal/15 px-2.5 py-1 text-[11px] font-bold text-teal"><Check className="size-3" />Buddy</span>}
+                {b.passed && b.relationship !== "connected" && <span className="rounded-full bg-card2 px-2.5 py-1 text-[11px] font-semibold text-muted">Skipped earlier</span>}
                 <UserActions userId={b.userId} name={b.name} onBlocked={() => onBlocked(b)} />
               </header>
 
@@ -62,8 +77,20 @@ export default function FeedView({ buddies, onLike, onBlocked, onOpen, onEnd, lo
 
               <div className="space-y-3 p-4">
                 <div className="flex items-center gap-2">
-                  <motion.button whileTap={{ scale: 0.88 }} onClick={() => onLike(b)} aria-label={`Send request to ${b.name}`}
-                    className="flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-accent-ink"><Dumbbell className="size-4.5" strokeWidth={2.4} />Let's lift</motion.button>
+                  {b.relationship === "connected" ? (
+                    <Link to={`/chat/${b.connectionId}`} className="flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-accent-ink"><MessageCircle className="size-4.5" />Message</Link>
+                  ) : b.relationship === "request_sent" ? (
+                    <span className="flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-bold text-muted"><Check className="size-4.5" />Requested</span>
+                  ) : b.relationship === "request_received" ? (
+                    <Link to="/requests" className="flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-accent-ink"><Dumbbell className="size-4.5" strokeWidth={2.4} />Respond</Link>
+                  ) : (
+                    <motion.button whileTap={{ scale: 0.88 }} onClick={() => onLike(b)} aria-label={`Send request to ${b.name}`}
+                      className="flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-accent-ink"><Dumbbell className="size-4.5" strokeWidth={2.4} />Let's lift</motion.button>
+                  )}
+                  {b.relationship !== "connected" && (
+                    <motion.button whileTap={{ scale: 0.88 }} onClick={() => message(b)} aria-label={`Message ${b.name}`}
+                      className="grid size-11 place-items-center rounded-full border border-line text-muted transition hover:text-fg"><MessageCircle className="size-5" /></motion.button>
+                  )}
                   <motion.button whileTap={{ scale: 0.88 }} onClick={() => onOpen(b)}
                     className="flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-bold text-muted transition hover:text-fg"><User className="size-4.5" />Profile</motion.button>
                 </div>

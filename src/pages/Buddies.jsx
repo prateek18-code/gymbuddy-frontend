@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";
 import { MessageCircle, Users } from "lucide-react";
@@ -26,11 +27,13 @@ export default function Buddies() {
           {data.map((c, i) => (
             <motion.li key={c.connectionId} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} whileHover={{ y: -4 }}
               className="flex items-center gap-4 rounded-3xl border border-line bg-card p-4">
-              <Avatar name={c.user?.name ?? "?"} seed={c.user?._id} className="size-16 text-xl" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-lg font-bold">{c.user?.name}</p>
-                <p className="text-sm text-muted">Buddies since {timeAgo(c.connectedAt)}</p>
-              </div>
+              <Link to={`/u/${c.user?._id}`} className="flex min-w-0 flex-1 items-center gap-4" aria-label={`Open ${c.user?.name}'s profile and posts`}>
+                <Avatar name={c.user?.name ?? "?"} seed={c.user?._id} className="size-16 text-xl" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-lg font-bold hover:underline">{c.user?.name}</p>
+                  <p className="text-sm text-muted">Buddies since {timeAgo(c.connectedAt)}</p>
+                </div>
+              </Link>
               <Button to={`/chat/${c.connectionId}`} size="sm"><MessageCircle className="size-4" />Chat</Button>
               <UserActions userId={c.user?._id} name={c.user?.name ?? "user"} onRemove={() => onRemove(c.connectionId)} />
             </motion.li>

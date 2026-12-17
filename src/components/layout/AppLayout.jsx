@@ -3,8 +3,9 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";
-import { Bell, Flame, LogOut, Settings, SlidersHorizontal, UserPlus, UserRound, Users } from "lucide-react";
+import { Bell, Flame, LogOut, MessageCircle, Newspaper, Settings, SlidersHorizontal, UserPlus, UserRound, Users } from "lucide-react";
 import { api, useGetMyProfileQuery, useGetReceivedQuery, useGetUnreadCountQuery } from "@/app/api";
+import { apiExtra, useGetInboxSummaryQuery } from "@/app/apiExtra";
 import { connectSocket, disconnectSocket, socket } from "@/lib/socket";
 import useLogout from "@/lib/useLogout";
 import Logo from "@/components/ui/Logo";
@@ -14,13 +15,18 @@ import GridTrail from "@/components/motion/GridTrail";
 import AdSlot from "@/components/ui/AdSlot";
 import { cn } from "@/lib/utils";
 
+// Desktop sidebar
 const NAV = [
   { to: "/discover", label: "Discover", icon: Flame },
+  { to: "/posts", label: "Posts", icon: Newspaper },
+  { to: "/messages", label: "Messages", icon: MessageCircle, badge: "messages" },
   { to: "/requests", label: "Requests", icon: UserPlus, badge: "requests" },
   { to: "/buddies", label: "Buddies", icon: Users },
   { to: "/notifications", label: "Alerts", icon: Bell, badge: "unread" },
   { to: "/profile", label: "Profile", icon: UserRound },
 ];
+// Phone bottom bar: five tabs. Requests and Alerts move to the top bar.
+const TABS = NAV.filter((n) => ["/discover", "/posts", "/messages", "/buddies", "/profile"].includes(n.to));
 const EXTRA = [
   { to: "/preferences", label: "Preferences", icon: SlidersHorizontal },
   { to: "/settings", label: "Settings", icon: Settings },
@@ -40,7 +46,8 @@ export default function AppLayout() {
   const { data: profile } = useGetMyProfileQuery();
   const { data: unread = 0 } = useGetUnreadCountQuery();
   const { data: received = [] } = useGetReceivedQuery();
-  const counts = { unread, requests: received.length };
+  const { data: inbox } = useGetInboxSummaryQuery();
+  const counts = { unread, requests: received.length, messages: (inbox?.unreadChats ?? 0) + (inbox?.requests ?? 0) };
 
   // session died (refresh failed) → back to login
   useEffect(() => { if (status === "guest") navigate("/login", { replace: true }); }, [status, navigate]);
@@ -48,15 +55,23 @@ export default function AppLayout() {
   // one socket for the whole signed-in area
   useEffect(() => {
     connectSocket();
+    const refreshInbox = () => dispatch(apiExtra.util.invalidateTags(["Conversations", "Conversation", "InboxSummary"]));
     const onNotification = (n) => {
       dispatch(api.util.invalidateTags(["UnreadCount", "Notifications", "Requests", "Connections"]));
-      if (!window.location.pathname.startsWith("/chat/")) toast(`${n.title} · ${n.message}`, { icon: "🔔" });
+      refreshInbox();
+      const here = window.location.pathname;
+      if (!here.startsWith("/chat/") && !here.startsWith("/messages/")) toast(`${n.title} · ${n.message}`, { icon: "🔔" });
     };
     socket.on("new_notification", onNotification);
-    return () => { socket.off("new_notification", onNotification); disconnectSocket(); };
+    socket.on("conversation_updated", refreshInbox); // new message, accepted request, group changes
+    return () => {
+      socket.off("new_notification", onNotification);
+      socket.off("conversation_updated", refreshInbox);
+      disconnectSocket();
+    };
   }, [dispatch]);
 
-  const inChat = pathname.startsWith("/chat/");
+  const inChat = pathname.startsWith("/chat/") || /^\/messages\/[^/]+/.test(pathname);
 
   return (
     <div className="min-h-svh lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
@@ -91,7 +106,16 @@ export default function AppLayout() {
         {/* mobile top bar */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-bg/80 px-4 py-3 backdrop-blur lg:hidden">
           <Logo />
-          <div className="flex items-center gap-2"><ThemeToggle className="size-9" /></div>
+          <div className="flex items-center gap-1">
+            {[["/requests", UserPlus, "Requests", counts.requests], ["/notifications", Bell, "Alerts", counts.unread]].map(([to, Icon, label, n]) => (
+              <NavLink key={to} to={to} aria-label={label}
+                className={({ isActive }) => cn("relative grid size-9 place-items-center rounded-full transition hover:bg-card2", isActive ? "text-accent" : "text-muted")}>
+                <Icon className="size-5" />
+                {n > 0 && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-accent" />}
+              </NavLink>
+            ))}
+            <ThemeToggle className="size-9" />
+          </div>
         </header>
 
         <div className="relative">
@@ -107,7 +131,7 @@ export default function AppLayout() {
       {/* mobile tab bar */}
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/90 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         <ul className="mx-auto flex max-w-lg items-center justify-around px-2 py-1.5">
-          {NAV.map(({ to, label, icon: Icon, badge }) => (
+          {TABS.map(({ to, label, icon: Icon, badge }) => (
             <li key={to}>
               <NavLink to={to} className={({ isActive }) => cn("relative flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold", isActive ? "text-accent" : "text-muted")}>
                 <Icon className="size-5.5" />{label}

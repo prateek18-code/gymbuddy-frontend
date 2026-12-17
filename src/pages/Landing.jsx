@@ -38,20 +38,21 @@ export function Navbar({ sections = true }) {
   }, []);
   return (
     <header className={cn("fixed inset-x-0 top-0 z-50 transition-all duration-300", scrolled ? "border-b border-line bg-bg/75 backdrop-blur-xl" : "bg-transparent")}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <Logo light={!scrolled} />
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:h-16 sm:px-5">
+        <Logo light={!scrolled} className="shrink-0 scale-90 origin-left sm:scale-100" />
         <nav hidden={!sections} className={cn("hidden items-center gap-8 text-sm font-semibold md:flex", scrolled ? "text-muted" : "text-white/85", !sections && "!hidden")}>
           <button onClick={() => scrollToId("how")} className="transition hover:text-accent">How it works</button>
           <button onClick={() => scrollToId("features")} className="transition hover:text-accent">Features</button>
         </nav>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <ThemeToggle className="max-sm:size-9" />
           {authed ? (
-            <Button to="/discover" size="sm" variant="dark">Open app</Button>
+            <Button to="/discover" size="sm" variant="dark" className="max-sm:px-3 max-sm:text-[13px]">Open app</Button>
           ) : (
             <>
+              {/* phones show one button only (Sign up). Log in appears from the sm breakpoint up. */}
               <Button to="/login" size="sm" variant={scrolled ? "ghost" : "glass"} className="hidden sm:inline-flex">Log in</Button>
-              <Button to="/register" size="sm">Sign up</Button>
+              <Button to="/register" size="sm" className="max-sm:px-3 max-sm:text-[13px]">Sign up</Button>
             </>
           )}
         </div>
